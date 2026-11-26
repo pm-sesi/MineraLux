@@ -1,0 +1,15 @@
+# Configurações e segredos (nunca enviar ao GitHub)
+api/config.php
+firmware/secrets.h
+firmware/**/secrets.h
+.env
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs e temporários
+*.log
+*.tmp

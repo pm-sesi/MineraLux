@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel · MineraLux</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <main>
+    <div class="grade-resumo" id="resumo"></div>
+    <div class="painel-grade">
+      <section class="cartao mapa-caixa" aria-label="Mapa da mina">
+        <div class="mapa-topo">
+          <h2>Mapa da mina</h2>
+          <div class="legenda">
+            <span><i style="background:var(--ok)"></i>Normal</span>
+            <span><i style="background:var(--atencao)"></i>Atenção</span>
+            <span><i style="background:var(--visib)"></i>Baixa visibilidade</span>
+            <span><i style="background:var(--falha)"></i>Falha</span>
+            <span><i style="background:var(--offline)"></i>Sem comunicação</span>
+          </div>
+        </div>
+        <svg id="mapa" viewBox="0 0 1000 600" role="group" aria-label="Posição das torres"></svg>
+        <div class="dica" id="dica-mapa"></div>
+      </section>
+      <div class="coluna">
+        <section class="cartao detalhe" id="detalhe" aria-live="polite"></section>
+        <section class="cartao">
+          <h2>Alertas ativos</h2>
+          <ul class="lista-alertas" id="alertas"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="js/app.js"></script>
+  <script src="js/painel.js"></script>
+</body>
+</html>

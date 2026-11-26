@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico · MineraLux</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <main>
+    <h1>Histórico de leituras</h1>
+    <div class="filtros">
+      <label>Torre <select id="torre"></select></label>
+      <label>Período
+        <select id="periodo">
+          <option value="1h">Última hora</option><option value="6h">Últimas 6 horas</option>
+          <option value="24h">Últimas 24 horas</option><option value="7d">Últimos 7 dias</option>
+        </select>
+      </label>
+    </div>
+    <div class="resumo-hist" id="resumo"></div>
+    <div class="graficos" id="graficos"></div>
+    <p class="dica">Luminosidade é um valor relativo (0 a 100 %), não está calibrada em lux. Bateria e consumo são simulados no protótipo.</p>
+  </main>
+  <script src="js/app.js"></script>
+  <script src="js/graficos.js"></script>
+  <script>
+    const selTorre = document.getElementById('torre');
+    const selPeriodo = document.getElementById('periodo');
+    async function carregar() {
+      if (!selTorre.value) return;
+      const h = await api('historico.php', { consulta: { luminaria_id: selTorre.value, periodo: selPeriodo.value } });
+      const r = h.resumo;
+      document.getElementById('resumo').replaceChildren(...(r ? [
+        ['Leituras', r.leituras, ''], ['Temp. máxima', fmt(r.temperatura_max, 1, ' °C'), ''], ['Temp. média', fmt(r.temperatura_media, 1, ' °C'), ''],
+        ['Luminosidade média', fmt(r.luminosidade_media, 0, ' %'), ''], ['Consumo médio', fmt(r.consumo_medio_w, 1, ' W'), ''],
+      ].map(([n, v]) => el('div', { class: 'resumo' }, el('b', { texto: v }), el('span', { texto: n }))) : [el('div', { class: 'vazio', texto: 'Sem leituras neste período.' })]));
+      const p = h.pontos;
+      document.getElementById('graficos').replaceChildren(
+        graficoLinha({ titulo: 'Temperatura', unidade: '°C', pontos: p, campo: 'temperatura', cor: '#d63b3b' }),
+        graficoLinha({ titulo: 'Umidade', unidade: '%', pontos: p, campo: 'umidade', cor: '#3b6fd6', min: 0, max: 100, casas: 0 }),
+        graficoLinha({ titulo: 'Luminosidade relativa', unidade: '%', pontos: p, campo: 'luminosidade', cor: '#b97500', min: 0, max: 100, casas: 0 }),
+        graficoLinha({ titulo: 'Bateria (simulada)', unidade: '%', pontos: p, campo: 'bateria', cor: '#1f9d55', min: 0, max: 100, casas: 0 }),
+        graficoLinha({ titulo: 'Consumo (simulado)', unidade: 'W', pontos: p, campo: 'consumo_w', cor: '#6b46c1' }));
+    }
+    selTorre.addEventListener('change', carregar);
+    selPeriodo.addEventListener('change', carregar);
+    iniciarPagina().then(async () => {
+      const { luminarias } = await api('luminarias.php');
+      selTorre.replaceChildren(...luminarias.map(l => el('option', { value: l.id, texto: l.codigo + ' · ' + l.nome })));
+      atualizarPeriodicamente(carregar);
+    });
+  </script>
+</body>
+</html>

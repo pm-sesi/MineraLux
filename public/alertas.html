@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alertas · MineraLux</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <main>
+    <h1>Alertas</h1>
+    <div class="filtros">
+      <label>Mostrar
+        <select id="filtro"><option value="ativos">Somente ativos</option><option value="todos">Todos (inclui resolvidos)</option></select>
+      </label>
+    </div>
+    <section class="cartao"><ul class="lista-alertas" id="lista"></ul></section>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    const lista = document.getElementById('lista');
+    const filtro = document.getElementById('filtro');
+    async function carregar() {
+      const { alertas } = await api('alertas.php', { consulta: { status: filtro.value, limite: 100 } });
+      lista.replaceChildren();
+      if (!alertas.length) { lista.append(el('li', { class: 'vazio', texto: 'Nenhum alerta para mostrar.' })); return; }
+      for (const a of alertas) {
+        const li = itemAlerta(a, { botaoTratar: true, aoTratar: (id) => tratarAlerta(id, carregar) });
+        if (a.status === 'resolvido') li.append(el('small', { texto: 'Resolvido em ' + dataHoraBR(a.resolvido_em) }));
+        lista.append(li);
+      }
+    }
+    filtro.addEventListener('change', carregar);
+    iniciarPagina().then(() => atualizarPeriodicamente(carregar));
+  </script>
+</body>
+</html>

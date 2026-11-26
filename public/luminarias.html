@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luminárias · MineraLux</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <main>
+    <h1>Luminárias</h1>
+    <section class="cartao tabela-caixa" style="margin-bottom:1rem">
+      <table>
+        <thead><tr><th>Código</th><th>Nome</th><th>Origem</th><th>Estado</th><th>Última leitura</th><th>Posição</th></tr></thead>
+        <tbody id="corpo"></tbody>
+      </table>
+    </section>
+    <section class="cartao oculto" id="cadastro">
+      <h2>Cadastrar nova torre</h2>
+      <form id="form" class="filtros" novalidate>
+        <label>Código <input type="text" id="codigo" maxlength="20" placeholder="T07" required></label>
+        <label>Nome <input type="text" id="nome" maxlength="100" placeholder="Torre 07" required></label>
+        <label>Origem <select id="origem"><option value="simulada">Simulada</option><option value="real">Real (ESP32)</option></select></label>
+        <button class="botao principal" type="submit">Cadastrar</button>
+      </form>
+      <div id="resultado"></div>
+    </section>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    async function carregar() {
+      const { luminarias } = await api('luminarias.php');
+      document.getElementById('corpo').replaceChildren(...luminarias.map(l => el('tr', {},
+        el('td', {}, el('b', { texto: l.codigo })), el('td', { texto: l.nome }),
+        el('td', {}, el('span', { class: 'selo ' + l.origem, texto: l.origem === 'real' ? 'Real' : 'Simulada' })),
+        el('td', {}, seloEstado(l.estado)),
+        el('td', { texto: l.leitura ? dataHoraBR(l.leitura.data_hora) + ' (' + tempoRelativo(l.segundos_sem_dados) + ')' : 'nunca' }),
+        el('td', { texto: l.pos_x + ', ' + l.pos_y }))));
+    }
+    iniciarPagina().then((u) => {
+      if (u.perfil === 'operador') document.getElementById('cadastro').classList.remove('oculto');
+      atualizarPeriodicamente(carregar);
+    });
+    document.getElementById('form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const r = document.getElementById('resultado');
+      try {
+        const d = await api('luminarias.php', { metodo: 'POST', corpo: {
+          acao: 'criar', codigo: document.getElementById('codigo').value, nome: document.getElementById('nome').value,
+          origem: document.getElementById('origem').value } });
+        r.replaceChildren(el('div', { class: 'msg-ok' }, 'Torre ' + d.codigo + ' criada. Token do dispositivo (copie agora, ele não será mostrado de novo): ', el('b', { texto: d.token })));
+        ev.target.reset();
+        carregar();
+      } catch (e) { r.replaceChildren(el('div', { class: 'msg-erro', texto: e.message })); }
+    });
+  </script>
+</body>
+</html>
